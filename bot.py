@@ -7,7 +7,7 @@ import aiohttp
 from duckduckgo_search import DDGS
 
 bot = commands.Bot(command_prefix="!", intents=discord.Intents.all())
-
+rastgele = [12345678901234567, 98765432109876543]
 @bot.event
 async def on_ready():
     print(f"Bot aktif: {bot.user}")
@@ -128,6 +128,31 @@ async def ban_error(ctx, error):
         await ctx.send("Bu komutu çalıştırmak için yeterli izniniz yok.")
     elif isinstance(error, commands.MemberNotFound):
         await ctx.send("Kullanıcı bulunamadı!")
+@bot.event
+async def on_message(message):
+    if message.author == bot.user: 
+        return
+
+    if message.channel.id in rastgele:
+        if message.content.startswith("https://"):
+            try:
+               
+                if message.author.guild_permissions.ban_members:
+                  
+                    if message.author.top_role > message.guild.me.top_role: 
+                        await message.guild.ban(message.author, reason="https linki göndermek yasaktır.")
+                        await message.channel.send(f"{message.author.mention} yasaklılandı! Çünkü https linki gönderdi.")
+                        print(f"{message.author.name} yasaklandı.")
+                    else:
+                        await message.channel.send("Botun yetkisi yetersiz.")
+                else:
+                    await message.channel.send("Bu komutu kullanmak için 'Üyeleri Yasakla' yetkisine sahip olmanız gerekir.")
+            except discord.errors.Forbidden:
+                await message.channel.send("Bu kullanıcıyı yasaklayamam. Botumun gerekli yetkileri olduğundan emin olun.")
+            except discord.errors.HTTPException:
+                await message.channel.send("Yasaklama sırasında bir hata oluştu.")
+
+    await bot.process_commands(message)
 
 
 
